@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IR VLM: Image Reasoning VLM with Open Vocabulary Detection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #f8f9fc;
+            --bg-secondary: #eef1f8;
+            --bg-code: #1e2433;
+            --text-primary: #1a1a2e;
+            --text-secondary: #4a4a6a;
+            --accent: #2563eb;
+            --accent-light: #dbeafe;
+            --border: #cbd5e1;
+            --shadow: rgba(0,0,0,0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Crimson Pro', Georgia, serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            font-size: 18px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        header {
+            padding: 80px 0 60px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(180deg, #fff 0%, var(--bg-primary) 100%);
+        }
+
+        .paper-tag {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 700;
+            line-height: 1.15;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        h1 span {
+            color: var(--accent);
+        }
+
+        .subtitle {
+            font-size: 20px;
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-bottom: 32px;
+        }
+
+        .authors {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+
+        .author {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .author-name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .author-email {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .author-email a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .venue {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* Links row */
+        .links {
+            display: flex;
+            gap: 16px;
+            margin-top: 32px;
+            flex-wrap: wrap;
+        }
+
+        .link-btn {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 10px 20px;
+            border: 2px solid var(--text-primary);
+            background: transparent;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .link-btn:hover {
+            background: var(--text-primary);
+            color: var(--bg-primary);
+        }
+
+        .link-btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .link-btn.primary:hover {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+
+        /* Main content */
+        main {
+            padding: 60px 0;
+        }
+
+        section {
+            margin-bottom: 56px;
+        }
+
+        h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+            position: relative;
+            padding-left: 20px;
+        }
+
+        h2::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 6px;
+            width: 6px;
+            height: 24px;
+            background: var(--accent);
+        }
+
+        h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+            margin: 32px 0 16px;
+            color: var(--text-primary);
+        }
+
+        p {
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        /* Abstract box */
+        .abstract {
+            background: var(--bg-secondary);
+            padding: 32px;
+            border-left: 4px solid var(--accent);
+            margin-bottom: 48px;
+        }
+
+        .abstract h2 {
+            padding-left: 0;
+            margin-bottom: 16px;
+        }
+
+        .abstract h2::before {
+            display: none;
+        }
+
+        /* Figure styles */
+        .figure {
+            margin: 40px 0;
+            background: white;
+            border: 1px solid var(--border);
+            padding: 24px;
+        }
+
+        .figure-placeholder {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, #e8e6e2 100%);
+            border: 2px dashed var(--border);
+            padding: 60px 24px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .figure-placeholder-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .figure-placeholder-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .figure-placeholder-filename {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--accent);
+            background: var(--accent-light);
+            padding: 4px 12px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        .figure img {
+            width: 100%;
+            display: block;
+        }
+
+        .figure-caption {
+            font-size: 15px;
+            color: var(--text-secondary);
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .figure-caption strong {
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--text-primary);
+        }
+
+        /* Grid for multiple images */
+        .figure-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .figure-grid .figure-placeholder {
+            margin-bottom: 0;
+            padding: 40px 16px;
+        }
+
+        /* Results table */
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 24px 0;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .results-table th {
+            background: var(--bg-secondary);
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .results-table tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .results-table .highlight {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Code blocks */
+        .code-block {
+            background: var(--bg-code);
+            color: #e0e0e0;
+            padding: 20px 24px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-x: auto;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+
+        .code-block .key {
+            color: #9cdcfe;
+        }
+
+        .code-block .string {
+            color: #ce9178;
+        }
+
+        .code-block .number {
+            color: #b5cea8;
+        }
+
+        /* Task/Result boxes */
+        .task-box {
+            background: #f0f7ff;
+            border: 1px solid #bfdbfe;
+            border-left: 4px solid #3b82f6;
+            padding: 20px 24px;
+            margin: 24px 0;
+        }
+
+        .task-box-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #1d4ed8;
+            margin-bottom: 8px;
+        }
+
+        .result-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-left: 4px solid #22c55e;
+            padding: 20px 24px;
+            margin: 24px 0;
+        }
+
+        .result-box-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #16a34a;
+            margin-bottom: 8px;
+        }
+
+        /* Bullet points */
+        ul {
+            margin: 20px 0;
+            padding-left: 24px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        /* Qualitative results grid */
+        .qual-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .qual-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .qual-card-test {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .qual-card-answer {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .qual-card-depth {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--accent);
+        }
+
+        .qual-card-check {
+            color: #2a9d2a;
+            font-size: 24px;
+            margin-top: 8px;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 40px 0;
+            text-align: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* Math */
+        .equation {
+            font-family: 'Crimson Pro', serif;
+            font-style: italic;
+            text-align: center;
+            padding: 24px;
+            background: var(--bg-secondary);
+            margin: 24px 0;
+            font-size: 18px;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            header {
+                padding: 48px 0 40px;
+            }
+
+            .authors {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .figure-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-table {
+                font-size: 13px;
+            }
+
+            .results-table th,
+            .results-table td {
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="paper-tag">Computer Vision • December 2025</div>
+            <h1><span>IR VLM:</span> Image Reasoning VLM with Open Vocabulary Detection and Depth Localization</h1>
+            <p class="subtitle">Combining Vision Language Models with grounded 3D spatial reasoning</p>
+            
+            <div class="authors">
+                <div class="author">
+                    <div class="author-name">Chris Nassif</div>
+                    <div class="author-email"><a href="mailto:chrisnassif@vt.edu">chrisnassif@vt.edu</a></div>
+                </div>
+                <div class="author">
+                    <div class="author-name">Omkar Bhoite</div>
+                    <div class="author-email"><a href="mailto:omkarbhoite@vt.edu">omkarbhoite@vt.edu</a></div>
+                </div>
+                <div class="author">
+                    <div class="author-name">Bilgehan Sel</div>
+                    <div class="author-email"><a href="mailto:bsel@vt.edu">bsel@vt.edu</a></div>
+                </div>
+            </div>
+            
+            <div class="venue">Virginia Tech</div>
+
+
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- Abstract -->
+            <div class="abstract">
+                <h2>Abstract</h2>
+                <p>
+                    We present IR VLM (Image Reasoning Vision Language Model), an end-to-end system that combines Vision Language Models with open vocabulary object detection and depth-based 3D localization. By allowing a VLM to invoke an external open vocabulary detector (YOLOE) via natural language tool calls, our system enables precise spatial reasoning about scenes. The open vocabulary model processes textual descriptions such as "red ball on top of the table" and returns bounding boxes with 3D coordinates computed from an Intel RealSense depth camera. On a subset of the COCO dataset, our LLM-augmented approach achieves <strong>71.5% precision</strong> on 80-class detection, a <strong>12% improvement</strong> over the standalone open vocabulary model. In qualitative evaluations, IR VLM correctly answers spatial reasoning questions by leveraging precise depth measurements.
+                </p>
+            </div>
+
+            <!-- Pipeline Figure -->
+            <section>
+                <h2>System Architecture</h2>
+                <p>
+                    Our system consists of three integrated subsystems: depth camera integration, VLM and open vocabulary model integration, and 3D localization. The VLM processes user queries and invokes YOLOE via <code>detect[]</code> calls. Detections are combined with depth data to compute 3D coordinates, returned as JSON for iterative spatial reasoning.
+                </p>
+                
+                <div class="figure">
+                    <img src="pipeline.png" alt="System Architecture Diagram">
+                    <div class="figure-caption">
+                        <strong>Figure 1:</strong> IR VLM system architecture. The VLM processes user queries and invokes YOLOE via <code>detect[]</code> calls. Detections are combined with depth data to compute 3D coordinates, returned as JSON for iterative spatial reasoning.
+                    </div>
+                </div>
+
+                <h3>3D Localization</h3>
+                <p>
+                    Detected bounding boxes are combined with depth data to compute 3D coordinates using the camera's intrinsic parameters:
+                </p>
+                <div class="equation">
+                    X = (x − p<sub>x</sub>) / f<sub>x</sub> · d &nbsp;&nbsp;&nbsp;
+                    Y = (y − p<sub>y</sub>) / f<sub>y</sub> · d &nbsp;&nbsp;&nbsp;
+                    Z = d
+                </div>
+                <p>
+                    where (x, y) are pixel coordinates at the bounding box center, (p<sub>x</sub>, p<sub>y</sub>) is the principal point, (f<sub>x</sub>, f<sub>y</sub>) are focal lengths, and d is depth. Results are returned as JSON:
+                </p>
+                <div class="code-block">
+{<span class="key">"name"</span>: <span class="string">"water bottle"</span>, <span class="key">"confidence"</span>: <span class="number">0.31</span>,
+ <span class="key">"box"</span>: {<span class="key">"x1"</span>: <span class="number">787.9</span>, <span class="key">"y1"</span>: <span class="number">140.2</span>, <span class="key">"x2"</span>: <span class="number">816.1</span>, <span class="key">"y2"</span>: <span class="number">210.8</span>},
+ <span class="key">"relative_location"</span>: (<span class="number">0.41</span>, <span class="number">0.48</span>, <span class="number">1.66</span>)}
+                </div>
+            </section>
+
+            <!-- Experiments -->
+            <section>
+                <h2>Quantitative Results</h2>
+                <p>
+                    We evaluated detection performance on a 1000-image subset of the COCO dataset. The LLM-augmented approach improves precision by 12% when using all 80 classes, indicating that the VLM effectively filters false positives.
+                </p>
+
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Configuration</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th>F1</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Open Vocab (80 classes)</td>
+                            <td>0.637</td>
+                            <td>0.574</td>
+                            <td>0.604</td>
+                        </tr>
+                        <tr>
+                            <td>LLM + Open Vocab (80 classes)</td>
+                            <td class="highlight">0.715</td>
+                            <td>0.442</td>
+                            <td>0.546</td>
+                        </tr>
+                        <tr>
+                            <td>Open Vocab (limited classes)</td>
+                            <td>0.738</td>
+                            <td class="highlight">0.583</td>
+                            <td class="highlight">0.651</td>
+                        </tr>
+                        <tr>
+                            <td>LLM + Open Vocab (limited)</td>
+                            <td>0.734</td>
+                            <td>0.551</td>
+                            <td>0.629</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Depth Filtering -->
+            <section>
+                <h2>Depth Sensor Configuration</h2>
+                <p>
+                    We compared several depth post-processing filters. The <strong>high density visual preset</strong> with combined spatial, decimation, and hole-filling filters provided the most complete depth maps while preserving object boundaries.
+                </p>
+
+                <div class="figure">
+                    <div class="figure-grid">
+                        <img src="color.png" alt="RGB Image">
+
+                        <img src="no_filtering.png" alt="No Filtering">
+
+                        <img src="spatial_filter.png" alt="Spatial Filter">
+
+                        <img src="combined.png" alt="Combined Filters">
+                    </div>
+                    <div class="figure-caption">
+                        <strong>Figure 2:</strong> Comparison of depth filtering approaches. Raw depth data (b) contains noise and holes. The spatial filter (c) smooths depth but holes remain. Combined filtering (d) provides the most complete depth coverage while preserving edges.
+                    </div>
+                </div>
+            </section>
+
+            <!-- Qualitative Results -->
+            <section>
+                <h2>Qualitative Results</h2>
+                <p>
+                    We designed spatial reasoning tasks requiring the system to compare object distances from the camera—a task that is difficult without precise depth information. Across all test scenarios, the system correctly identified the farthest object.
+                </p>
+
+                <h3>Example 1: Indoor Scene with Three Objects</h3>
+                
+                <div class="task-box">
+                    <div class="task-box-label">Task Prompt</div>
+                    Which object in the scene is the farthest: the water bottle on top of the stool, the white box to the right, or the red pillow to the left?
+                </div>
+
+                <div class="figure">
+                    <div class="figure-grid">
+                        <img src="example1_depth.png" alt="Depth Colormap">
+
+                        <img src="example1_rgb.png" alt="RGB with Detections">
+                    </div>
+                    <div class="figure-caption">
+                        <strong>Figure 3:</strong> Example 1 — The system correctly identifies the water bottle as farthest (z=1.66m) by comparing depth coordinates of all detected objects.
+                    </div>
+                </div>
+
+                <div class="result-box">
+                    <div class="result-box-label">IR VLM Response</div>
+                    The farthest object is the <strong>water bottle</strong> (largest depth value z ≈ 1.66m, vs white box z ≈ 1.37m and red pillow z ≈ 0.75m).
+                </div>
+
+                <h3>Example 2: Scene with Bowl Added</h3>
+
+                <div class="figure">
+                    <div class="figure-grid">
+                        <img src="example2_depth.png" alt="Depth Colormap">
+
+                        <img src="example2_rgb.png" alt="RGB Image">
+                    </div>
+                    <div class="figure-caption">
+                        <strong>Figure 4:</strong> Example 2 — With four objects at different depths, the system correctly identifies the bowl (z=1.76m) as farthest.
+                    </div>
+                </div>
+
+                <div class="result-box">
+                    <div class="result-box-label">IR VLM Response</div>
+                    The <strong>bowl</strong> is the farthest away (depth ≈ 1.76m).
+                </div>
+
+                <h3>Summary of All Tests</h3>
+                <div class="qual-summary">
+                    <div class="qual-card">
+                        <div class="qual-card-test">Test 1</div>
+                        <div class="qual-card-answer">Water Bottle</div>
+                        <div class="qual-card-depth">z = 1.66m</div>
+                        <div class="qual-card-check">✓</div>
+                    </div>
+                    <div class="qual-card">
+                        <div class="qual-card-test">Test 2</div>
+                        <div class="qual-card-answer">White Box</div>
+                        <div class="qual-card-depth">z = 1.30m</div>
+                        <div class="qual-card-check">✓</div>
+                    </div>
+                    <div class="qual-card">
+                        <div class="qual-card-test">Test 3</div>
+                        <div class="qual-card-answer">Water Bottle</div>
+                        <div class="qual-card-depth">z = 1.95m</div>
+                        <div class="qual-card-check">✓</div>
+                    </div>
+                    <div class="qual-card">
+                        <div class="qual-card-test">Test 4</div>
+                        <div class="qual-card-answer">Bowl</div>
+                        <div class="qual-card-depth">z = 1.76m</div>
+                        <div class="qual-card-check">✓</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Conclusion -->
+            <section>
+                <h2>Conclusion</h2>
+                <p>
+                    We presented IR VLM, a system that combines Vision Language Models with open vocabulary object detection and depth-based 3D localization. Our approach enables VLMs to reason about precise spatial relationships by providing them with grounded 3D coordinates for detected objects.
+                </p>
+                <p>
+                    Our quantitative evaluation on COCO shows that LLM-guided detection improves precision by 12% compared to standalone open vocabulary detection. Qualitative experiments demonstrate that IR VLM can correctly answer spatial reasoning questions by leveraging depth measurements.
+                </p>
+
+                <h3>Limitations and Future Work</h3>
+                <ul>
+                    <li>The current system processes single frames; extending to video with temporal tracking would enable richer scene understanding</li>
+                    <li>Depth sensor failures (returning z=0) occasionally require retry logic</li>
+                    <li>Future work could explore learned depth estimation for scenes without depth sensors</li>
+                    <li>Integration with robotic manipulation tasks where precise 3D localization is critical</li>
+                </ul>
+            </section>
+
+            <!-- References -->
+            <section>
+                <h2>References</h2>
+                <ol>
+                    <li>Cheng, T., et al. (2024). YOLO-World: Real-Time Open-Vocabulary Object Detection. <em>arXiv:2401.17270</em></li>
+                    <li>Wang, W., et al. (2025). YOLOE: Real-Time Seeing Anything. <em>arXiv:2503.07465</em></li>
+                    <li>Leveraging Vision-Language Models for Open-Vocabulary Instance Segmentation and Tracking. <em>arXiv:2503.16538</em></li>
+                   
