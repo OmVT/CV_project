@@ -604,6 +604,13 @@
                     </li>
                 </ul>
 
+                <p>
+                    The experiments were split into open vocabulary only vs llm + open vocabulary because we wanted to benchmark how much adding an LLM into the loop hurt the performance of open vocabulary models.
+
+                    We also split the experiments up into giving the open vocabulary model/ LLM all 80 COCO classes vs just feeding them only the classes from the image. For instance if an image contained a cat, dog, and a person, and we were using all 80 COCO classes, then we would directly feed all of the COCO classes into either the LLM context or the open vocabulary model context instead of telling both to only search for a cat, dog, and person. In real life if we were to use the IR VLM to act on a scene, we would usually already know which objects are in the scene from the prompt, but sometimes we don’t always know what is in the scene and need the LLM to figure it out on its own through its visual token encoder.
+
+                </p>
+
 
                 <table class="results-table">
                     <thead>
