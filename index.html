@@ -568,7 +568,7 @@
                     Z = d
                 </div>
                 <p>
-                    where (x, y) are pixel coordinates at the bounding box center, (p<sub>x</sub>, p<sub>y</sub>) is the principal point, (f<sub>x</sub>, f<sub>y</sub>) are focal lengths, and d is depth. Results are returned as JSON:
+                    X, Y, and Z represent the real world coordinates of the object being detected, (x, y) are pixel coordinates at the bounding box center, (p<sub>x</sub>, p<sub>y</sub>) is the principal point, (f<sub>x</sub>, f<sub>y</sub>) are focal lengths, and d is depth. The open vocabulary model then returns a json to the VLM that describes all of the objects that the open vocabulary model detected like the following:
                 </p>
                 <div class="code-block">
 {<span class="key">"name"</span>: <span class="string">"water bottle"</span>, <span class="key">"confidence"</span>: <span class="number">0.31</span>,
@@ -581,8 +581,29 @@
             <section>
                 <h2>Quantitative Results</h2>
                 <p>
-                    We evaluated detection performance on a 1000-image subset of the COCO dataset. The LLM-augmented approach improves precision by 12% when using all 80 classes, indicating that the VLM effectively filters false positives.
+                    In order to benchmark the ability for our VLM and open vocabulary model to work together to detect where objects are in images we wrote code to create an inference pipeline on the COCO dataset. In order to do this, we downloaded a subset of 1000 images from the COCO dataset using the fiftyone library and then passed our these images through our image reasoning model to get an idea of roughly how accurate the open vocabulary model and the VLM are at identifying where objects in a scene are. We created our own benchmark for measuring the confusion matrix for each object in the COCO dataset and the overall. The LLM-augmented approach improves precision by 12% when using all 80 classes, indicating that the VLM effectively filters false positives.
                 </p>
+
+                <h3>Experimental Setup</h3>
+                <p>
+                    We utilized the following hyperparameters and model configurations for our qualitative experiments:
+                </p>
+                <ul>
+                    <li>
+                        <strong>Intersection over Union (IoU) Threshold:</strong> 0.5 (Standard benchmark value)</span>
+                    </li>
+                    <li>
+                        <strong>Confidence Threshold:</strong> 0.25 (Open vocabulary model default)</span>
+                    </li>
+                    <li>
+                        <strong>Model Architectures:</strong>
+                        <ul>
+                            <li><em>Open Vocabulary Model:</em> YoloE (Backbone: YOLOv11-large)</li>
+                            <li><em>Vision Language Model (VLM):</em> GPT-5 Nano</li>
+                        </ul>
+                    </li>
+                </ul>
+
 
                 <table class="results-table">
                     <thead>
