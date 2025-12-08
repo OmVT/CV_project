@@ -504,8 +504,28 @@
                     We present IR VLM (Image Reasoning Vision Language Model), an end-to-end system that combines Vision Language Models with open vocabulary object detection and depth-based 3D localization. By allowing a VLM to invoke an external open vocabulary detector (YOLOE) via natural language tool calls, our system enables precise spatial reasoning about scenes. The open vocabulary model processes textual descriptions such as "red ball on top of the table" and returns bounding boxes with 3D coordinates computed from an Intel RealSense depth camera. On a subset of the COCO dataset, our LLM-augmented approach achieves <strong>71.5% precision</strong> on 80-class detection, a <strong>12% improvement</strong> over the standalone open vocabulary model. In qualitative evaluations, IR VLM correctly answers spatial reasoning questions by leveraging precise depth measurements.
                 </p>
             </div>
+            
 
-            <!-- Pipeline Figure -->
+            <!-- Introduction -->
+            <section>
+                <h2>Introduction</h2>
+                <p>
+                    The advent of open vocabulary models such as YOLO-World and YOLOE has opened new possibilities for visual object detection and scene understanding. Unlike traditional object detectors limited to pretrained classes, these open vocabulary models can detect objects specified by arbitrary textual descriptions, producing bounding boxes or pixel-perfect segmentations for any described entity.
+                </p>
+                <p>
+                    We present IR VLM (Image Reasoning Vision Language Model), which combines the visual understanding capabilities of Vision Language Models with the grounding precision of open vocabulary detectors. By augmenting this pipeline with depth sensing, we enable VLMs to reason about the precise 3D spatial relationships between objects—information that is difficult to infer from 2D images alone.
+                </p>
+                <p>
+                    This work builds upon recent research in leveraging VLMs for open-vocabulary instance segmentation and tracking, extending it with depth-based spatial awareness. Our contributions include:
+                </p>
+                <ul>
+                    <li>An end-to-end system integrating VLMs, open vocabulary detection, and depth sensing.</li>
+                    <li>A tool-calling interface allowing VLMs to invoke object detection via natural language.</li>
+                    <li>Quantitative evaluation showing improved precision with LLM-guided detection.</li>
+                    <li>Qualitative demonstrations of accurate 3D spatial reasoning.</li>
+                </ul>
+            </section>
+
             <section>
                 <h2>System Architecture</h2>
                 <p>
@@ -518,7 +538,26 @@
                         <strong>Figure 1:</strong> IR VLM system architecture. The VLM processes user queries and invokes YOLOE via <code>detect[]</code> calls. Detections are combined with depth data to compute 3D coordinates, returned as JSON for iterative spatial reasoning.
                     </div>
                 </div>
+            </section>
+            <!-- Pipeline Figure -->
+            <section>
 
+                <h2>Approach</h2>
+                <p>
+                    Our system consists of three integrated subsystems: the depth camera interface, the VLM-YOLOE orchestration, and the 3D localization engine.
+                </p>
+
+                <h3>Depth Camera Integration</h3>
+                <p>
+                    We interface with the Intel RealSense D457 depth camera using the <code>pyrealsense2</code> library. The camera provides synchronized RGB and depth streams, which we export to PIL format for downstream processing. Crucially, we utilize the <strong>high density visual preset</strong> to maximize depth coverage, applying spatial, decimation, and hole-filling filters to minimize invalid depth readings (z=0) which would otherwise break localization.
+                </p>
+
+                <h3>VLM and Tool Integration</h3>
+                <p>
+                    We integrate the VLM (accessed via the OpenAI API) with YOLOE (via the Ultralytics API) through prompt engineering. The VLM is instructed to use the tool call <code>detect[&lt;object description&gt;]</code> when it needs to locate objects. We parse the VLM's output for these calls and route the object descriptions to YOLOE, which returns bounding boxes with confidence scores.
+                </p>
+
+                
                 <h3>3D Localization</h3>
                 <p>
                     Detected bounding boxes are combined with depth data to compute 3D coordinates using the camera's intrinsic parameters:
