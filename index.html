@@ -607,7 +607,7 @@
                 <p>
                     The experiments were split into open vocabulary only vs llm + open vocabulary because we wanted to benchmark how much adding an LLM into the loop hurt the performance of open vocabulary models.
 
-                    We also split the experiments up into giving the open vocabulary model/ LLM all 80 COCO classes vs just feeding them only the classes from the image. For instance if an image contained a cat, dog, and a person, and we were using all 80 COCO classes, then we would directly feed all of the COCO classes into either the LLM context or the open vocabulary model context instead of telling both to only search for a cat, dog, and person. In real life if we were to use the IR VLM to act on a scene, we would usually already know which objects are in the scene from the prompt, but sometimes we don’t always know what is in the scene and need the LLM to figure it out on its own through its visual token encoder.
+                    We also split the experiments up into giving the open vocabulary model/ LLM all 80 COCO classes vs just feeding them only the classes from the image. For instance if an image contained a cat, dog, and a person, and we were using all 80 COCO classes, then we would directly feed all of the COCO classes into either the LLM context or the open vocabulary model context instead of telling both to only search for a cat, dog, and person. In real life if we were to use the IR VLM to act on a scene, we would usually already know which objects are in the scene from the prompt, but sometimes we don't always know what is in the scene and need the LLM to figure it out on its own through its visual token encoder.
 
                 </p>
 
@@ -721,30 +721,76 @@
                     The <strong>bowl</strong> is the farthest away (depth ≈ 1.76m).
                 </div>
 
+                <h3>Example 3: White Box Identified as Farthest</h3>
+                
+                <div class="task-box">
+                    <div class="task-box-label">Task Prompt</div>
+                    Which object in the scene is the farthest away: the water bottle to the right, the white box to the right, or the red pillow to the left?
+                </div>
+
+                <div class="figure">
+                    <div class="figure-grid">
+                        <img src="example3_depth.png" alt="Depth Colormap">
+
+                        <img src="example3_rgb.png" alt="RGB with Detections">
+                    </div>
+                    <div class="figure-caption">
+                        <strong>Figure 5:</strong> Example 3 — The system correctly identifies the white box as farthest (z=_____m) by comparing depth coordinates of all detected objects.
+                    </div>
+                </div>
+
+                <div class="result-box">
+                    <div class="result-box-label">IR VLM Response</div>
+                    The <strong>white box</strong> is farthest away (z ≈ 1.295m, vs water bottle z ≈ 1.117m and red pillow z ≈ _____m).
+                </div>
+
+                <h3>Example 4: Four Objects with Water Bottle Farthest</h3>
+                
+                <div class="task-box">
+                    <div class="task-box-label">Task Prompt</div>
+                    Which object in the scene is the farthest away: the water bottle, the bowl, the white box to the right, or the red pillow to the left?
+                </div>
+
+                <div class="figure">
+                    <div class="figure-grid">
+                        <img src="example4_depth.png" alt="Depth Colormap">
+
+                        <img src="example4_rgb.png" alt="RGB Image">
+                    </div>
+                    <div class="figure-caption">
+                        <strong>Figure 6:</strong> Example 4 — With four objects at different depths, the system correctly identifies the water bottle (z=_____m) as farthest.
+                    </div>
+                </div>
+
+                <div class="result-box">
+                    <div class="result-box-label">IR VLM Response</div>
+                    The <strong>water bottle</strong> is the farthest away (depth ≈ _____m, vs bowl z ≈ _____m, white box z ≈ _____m, and red pillow z ≈ _____m).
+                </div>
+
                 <h3>Summary of All Tests</h3>
                 <div class="qual-summary">
                     <div class="qual-card">
-                        <div class="qual-card-test">Test 1</div>
+                        <div class="qual-card-test">Example 1</div>
                         <div class="qual-card-answer">Water Bottle</div>
                         <div class="qual-card-depth">z = 1.66m</div>
                         <div class="qual-card-check">✓</div>
                     </div>
                     <div class="qual-card">
-                        <div class="qual-card-test">Test 2</div>
+                        <div class="qual-card-test">Example 2</div>
+                        <div class="qual-card-answer">Bowl</div>
+                        <div class="qual-card-depth">z = 1.76m</div>
+                        <div class="qual-card-check">✓</div>
+                    </div>
+                    <div class="qual-card">
+                        <div class="qual-card-test">Example 3</div>
                         <div class="qual-card-answer">White Box</div>
                         <div class="qual-card-depth">z = 1.30m</div>
                         <div class="qual-card-check">✓</div>
                     </div>
                     <div class="qual-card">
-                        <div class="qual-card-test">Test 3</div>
+                        <div class="qual-card-test">Example 4</div>
                         <div class="qual-card-answer">Water Bottle</div>
-                        <div class="qual-card-depth">z = 1.95m</div>
-                        <div class="qual-card-check">✓</div>
-                    </div>
-                    <div class="qual-card">
-                        <div class="qual-card-test">Test 4</div>
-                        <div class="qual-card-answer">Bowl</div>
-                        <div class="qual-card-depth">z = 1.76m</div>
+                        <div class="qual-card-depth">z = _____m</div>
                         <div class="qual-card-check">✓</div>
                     </div>
                 </div>
@@ -776,4 +822,15 @@
                     <li>Cheng, T., et al. (2024). YOLO-World: Real-Time Open-Vocabulary Object Detection. <em>arXiv:2401.17270</em></li>
                     <li>Wang, W., et al. (2025). YOLOE: Real-Time Seeing Anything. <em>arXiv:2503.07465</em></li>
                     <li>Leveraging Vision-Language Models for Open-Vocabulary Instance Segmentation and Tracking. <em>arXiv:2503.16538</em></li>
-                   
+                </ol>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            © 2025 Virginia Tech. All rights reserved.
+        </div>
+    </footer>
+</body>
+</html>
